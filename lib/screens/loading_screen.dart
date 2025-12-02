@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:tap_game/models/game_state.dart';
 import 'package:tap_game/utils/constants.dart';
 import 'package:tap_game/screens/main_menu_screen.dart';
 
@@ -14,6 +16,7 @@ class _LoadingScreenState extends State<LoadingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _progressAnimation;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -34,14 +37,25 @@ class _LoadingScreenState extends State<LoadingScreen>
       curve: Curves.easeInOut,
     ));
 
+    // Initialize game state
+    _initializeGameState();
+
     // Start animation
     _controller.forward();
 
     // Navigate to main menu when animation completes
     _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
+      if (status == AnimationStatus.completed && _isInitialized) {
         _navigateToMainMenu();
       }
+    });
+  }
+
+  Future<void> _initializeGameState() async {
+    final gameState = Provider.of<GameState>(context, listen: false);
+    await gameState.init();
+    setState(() {
+      _isInitialized = true;
     });
   }
 
